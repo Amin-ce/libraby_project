@@ -6,57 +6,33 @@
 from datetime import datetime
 import json
 
+#loading_data---------------------------------------
+
+with open('book.json','r') as b_file:
+    book_data=json.load(b_file)
+with open('user.json','r') as u_file:
+    user_data=json.load(u_file)
+with open('loan.json','r') as l_file:
+    loan_data=json.load(l_file)
+
+
+
+
 #list of books:-------------------------------
 
-list_book =[{"name":"phizik",
-"cost":1000,
-"id":1234,
-"publisher":"amin",
-'status':'mojood',
-'time':''},
-{"name":"math",
-"avalavle_count":25,
-"id":1235,
-"status":"avalable",
-"publisher":"nima",
-'time':''},
-{'name':'dini',
-'avalable_count':20,
-'id':'ab145',
-'publisher':'sana',
-'status':'mojod',
-'time':''}]
-
+list_book =book_data
 
 #list_of users:-----------------------------
 
-Users=[user1:={"username" :"bahman",
-"password":"789a",
-"full_name" :"bahman_babai",
-"role" :"user",
-'books' : []},
-user2:={"username":"amin",
-"password":"567b",
-"full_name":"amim_rahmani",
-"role":"admin",
-'books':[]},
-user3:={"usernam" :"ahmad1",
-"password":"ap365",
-"full_name" :"ahmad_amini",
-"role" :"ketabdar",
-'books' : []}]
+Users=user_data
 
 #list_of loans :----------------------------------
 
-loans=[{"username":"nima",
-"book_titel": "tarikh",
-"date" : "12-7",
-"status" : "pending"
-}]
+loans=loan_data
 
 #---------------login_system--------------------------
 
-def login():
+def login(role):
     global m 
     global y
     m = True
@@ -66,7 +42,7 @@ def login():
         password = input("enter your pass pleas : ")
         try:
             for i in Users:
-                if i["username"]==name and i["password"]==password:
+                if i["username"]==name and i["password"]==password and i['role']==role:
                     y=True
                     print("\n\ntabrik! you succesfully login\n\n")
                     m = False
@@ -168,7 +144,7 @@ def find_book(name):
 #---------------amanat--------------------
 
 list_amanat=[]
-darkhast_amanat = {}
+darkhast_amanat = []
         
 def amanat(esm,username):
     for i in list_book:
@@ -180,10 +156,11 @@ def amanat(esm,username):
             else:
                 print('your request send to admin')
                 i['time']=str(datetime.now())
-                list_amanat.append(i)
-                darkhast_amanat.update({esm:username})
+                list_amanat.append((i))
+                darkhast_amanat.append((esm,username))
                 break
-    save_chang()            
+    save_chang()
+
         
 #---------------tamdid----------------------
 
@@ -209,7 +186,7 @@ m = True
 y = False
 while True:
     if edame=='yes':
-        print("select one of this: \n  1) member \n 2) admin \n 3) ketabdar \n")
+        print("select one of this: \n1) member \n2) admin \n3) ketabdar \n")
         role = input(' : ')
         if role == "1":
             while m:
@@ -257,13 +234,13 @@ while True:
                                                     
                                                 
                                 if amal == '5':
-                                    print('you logwd out secsesfully!')
+                                    print('\n you logwd out secsesfully! \n')
                                     part2 = input('do you want to chang your acunt?')
                                     second_time = True
                                     break
                 except:
                     print('\n your user name or password is wrong! pleas try agan \n')
-                    part2 = input('do you want to chang your acunt?')
+                    part2 = input('\n do you want to chang your acunt?')
         
 #admin---------------------------------------------------------------------------
 
@@ -278,14 +255,14 @@ while True:
             print("select one of this: \n  1) member \n 2) admin \n 3) ketabdar \n")
             role = input(' : ')
             if role == '2':
-                login()
+                login('admin')
         else:
-            login()
+            login('admin')
         if y:
             kar_admin=["add_book","see_darkhast_amanat","see_tammdid","chang_book","add_user","chang_user",'exit']
             kar_admin2 = ['1','2','3','4','5','6','7']
             while True:
-                print('you could do one of this: \n 1) insert a new book \n 2) see list_drkhast_amanat \n 3) darkhast_tamdid \n 4) chang_a_book \n 5) add_user \n 6) chang_user \n 7) exit \n \n')
+                print('you could do one of this: \n 1) insert a new book \n 2) see_list_drkhast_amanat \n 3) see_darkhast_tamdid \n 4) chang_a_book \n 5) add_user \n 6) chang_user \n 7) exit \n \n')
                 amal_admin=input("what do you want to do ? ")
                 if amal_admin in kar_admin2:
                     if amal_admin=="1":
@@ -293,44 +270,47 @@ while True:
                     elif amal_admin=="2":
                         mood = input("do you want to anser to request? (yes/no)")
                         if mood == 'yes':
-                            for i in list_amanat:
+                            for i in darkhast_amanat:
                                 print(i)
+                                ketab=i[0]
+                                person=i[1]
                                 pasokh = input('do you agree with this:')
                                 if pasokh == 'yes':
-                                    i['status']='gerfte_shode'
-                                    for i in darkhast_amanat:
-                                        for j in list_amanat:
-                                            if j['name']==i:
-                                                ketab = j['name']
-                                                person = darkhast_amanat.get(j)
-                                                break
-                                        for k in Users:
-                                            if k['username']==person:
-                                                k['books'].append(ketab)
-                                                darkhast_amanat.pop(i)
-                                                break
-                                    list_amanat.remove(i)            
+                                    for book in list_amanat:
+                                        if book['name']==ketab:
+                                            book['status']='gerfte_shode'
+                                            list_amanat.remove(book)
+                                            break
+                                    save_chang()
+                                    darkhast_amanat.remove(i)
                                 else:
-                                    darkhast_amanat.pop(i['name'])
-                                    list_amanat.remove(i)
+                                    for book in list_amanat:
+                                        if book['name']==ketab:
+                                            book['status']='mojod'
+                                            list_amanat.remove(book)
+                                            break
+                                    darkhast_amanat.remove(i)
+                                    save_chang()
                         else:
                             print(darkhast_amanat)
+                            save_chang()
 
                     elif amal_admin=="3":
-                        print(list_tamdid)
                         for i in list_tamdid:
+                            print(i)
                             javab=input("do you accept it ?")
                             if javab=="yes":
                                 i['time']=datetime.now()
-                                list_tamdid.remove(i)  
+                                list_tamdid.remove(i)
                             else:
                                 list_tamdid.remove()
-                                i['status']='mojood'
-                                        
+                                i['status']='mojod'
+                        save_chang()                
                     elif amal_admin=="4":
                         m = input("which book do you want to chang ? enter the id pleas")
                         if find_book(m):
                             chang(m)
+                        
                                     
                     elif amal_admin=="5":
                         add_user()
@@ -349,66 +329,76 @@ while True:
         print("select one of this: \n  1) member \n 2) admin \n 3) ketabdar \n")
         role = input(' : ')
         if role == "3" :
-            name = input("enter your user name : ")
-            password = input("enter your pass pleas : ")
+            m = True
+            y = False
+            part2='yes'
+            second_time = False
+            if part2 == 'yes':
+                if second_time:
+                    print("select one of this: \n  1) member \n 2) admin \n 3) ketabdar \n")
+                    role = input(' : ')
+                    if role == '2':
+                    login('ketabdar')
+                else:
+                    login('ketabdar')
+            if y:       
+                kar_ketabdar=["add_book","see_darkhast","see_tammdid","chang_book"]
+                kar_ketabdar2=['1','2','3','4','5']
+                while True:
+                    print("you can do one of this work: \n  1) insert_new_book \n 2) see_darkhast_amanat \n 3) see_darkhast_tamdid \n  4) chang_a_book  \n 5) exit \n\n ")
+                    amal_ketabdar=input("what do you want to do ? ")
+                    if amal_ketabdar in kar_ketabdar2:
+                        if amal_ketabdar=="1":
+                            add_book()
 
-            for i in Users:
-                if i["username"]==name and i["password"]==password and i['role']=='ketabdar':
-                    print("tabrik! you succesfully login")
-                    break
-            kar_ketabdar=["add_book","see_darkhast","see_tammdid","chang_book"]
-            kar_ketabdar2=['1','2','3','4','5']
-            while True:
-                print("you can do one of this work: \n  1) insert_new_book \n 2) see_darkhast_amanat \n 3) see_darkhast_tamdid \n  4) chang_a_book  \n 5) exit \n\n ")
-                amal_ketabdar=input("what do you want to do ? ")
-                if amal_ketabdar in kar_ketabdar2:
-                    if amal_ketabdar=="1":
-                        add_book()
-                    elif amal_ketabdar=="2":
-                        mood = input("do you want to anser to request? (yes/no)")
-                        if mood == 'yes':
-                            for i in list_amanat:
-                                print(i)
-                                pasokh = input('do you agree with this:')
-                                if pasokh == 'yes':
-                                    i['status']='gerfte_shode'
-                                    for i in darkhast_amanat:
-                                        for j in list_amanat:
-                                            if j['name']==i:
-                                                ketab = j['name']
-                                                person = darkhast_amanat.get(j)
+                        elif amal_ketabdar=="2":
+                            mood = input("do you want to anser to request? (yes/no)")
+                            if mood == 'yes':
+                                for i in darkhast_amanat:
+                                    print(i)
+                                    ketab=i[0]
+                                    person=i[1]
+                                    pasokh = input('do you agree with this:')
+                                    if pasokh == 'yes':
+                                        for book in list_amanat:
+                                            if book['name']==ketab:
+                                                book['status']='gerfte_shode'
+                                                list_amanat.remove(book)
                                                 break
-                                        for k in Users:
-                                            if k['username']==person:
-                                                k['books'].append(ketab)
-                                                darkhast_amanat.pop(i)
+                                        save_chang()
+                                        darkhast_amanat.remove(i)
+                                    else:
+                                        for book in list_amanat:
+                                            if book['name']==ketab:
+                                                book['status']='mojod'
+                                                list_amanat.remove(book)
                                                 break
-                                    list_amanat.remove(i)            
-                                else:
-                                    darkhast_amanat.pop(i['name'])
-                                    list_amanat.remove(i)
+                                        darkhast_amanat.remove(i)
+                                        save_chang()
                         else:
                             print(darkhast_amanat)
-    
-                    elif amal_ketabdar=="3":
-                        print(list_tamdid)
-                        for i in list_tamdid:
-                            javab=input("do you accept it ?")
-                            if javab=="yes":
-                                i['time']=datetime.now()
-                                list_tamdid.remove(i)  
-                            else:
-                                list_tamdid.remove()
-                                i['status']='mojood'
+                            save_chang()
 
-                    elif amal_ketabdar=="4":
-                        m = input("which book doyou want to chang ? enter the id pleas")
-                        if find_book(m):
-                            chang(m)
-                    elif amal_ketabdar=="5":
-                        break                  
-    else:
-        break                                    
+                        elif amal_ketabdar=="3":
+                            for i in list_tamdid:
+                                print(i)
+                                print('\n-----------------------------------------------------\n')
+                                javab=input("do you accept it ?")
+                                if javab=="yes":
+                                    i['time']=datetime.now()
+                                    list_tamdid.remove(i)  
+                                else:
+                                    list_tamdid.remove()
+                                    i['status']='mojod'
+
+                        elif amal_ketabdar=="4":
+                            m = input("which book doyou want to chang ? enter the id pleas")
+                            if find_book(m):
+                                chang(m)
+                        elif amal_ketabdar=="5":
+                            break                  
+        else:
+            break                                    
                             
                             
                             
